@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas Boumbim</title>
+
+<style>
+body{
+    margin:0;
+    background:radial-gradient(circle at top,#0f2a44,#020617);
+    overflow:hidden;
+    font-family:'Segoe UI',sans-serif;
+    color:white;
+    text-align:center;
+}
+h1{
+    margin-top:15px;
+    font-size:3rem;
+    text-shadow:0 0 20px gold;
+}
+#name{
+    display:none;
+    font-size:4rem;
+    text-shadow:0 0 30px white;
+    animation:pop 1s ease forwards;
+}
+@keyframes pop{
+    from{transform:scale(0);opacity:0}
+    to{transform:scale(1);opacity:1}
+}
+
+/* Gift */
+.gift{
+    width:180px;height:180px;
+    margin:40px auto;
+    background:linear-gradient(135deg,#ff4040,#b00000);
+    border-radius:18px;
+    position:relative;
+    cursor:pointer;
+    animation:pulse 1.5s infinite alternate;
+}
+.gift:before,.gift:after{
+    content:"";position:absolute;background:gold;
+}
+.gift:before{width:26px;height:100%;left:50%;transform:translateX(-50%)}
+.gift:after{height:26px;width:100%;top:50%;transform:translateY(-50%)}
+@keyframes pulse{
+    from{box-shadow:0 0 20px red}
+    to{box-shadow:0 0 60px gold}
+}
+
+/* Controls */
+.controls{
+    position:fixed;
+    bottom:10px;
+    width:100%;
+}
+.controls button{
+    margin:4px;
+    padding:10px 14px;
+    font-size:15px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+}
+
+/* Snow */
+.snow{
+    position:fixed;
+    top:-20px;
+    animation:fall linear infinite;
+}
+@keyframes fall{to{transform:translateY(110vh)}}
+
+/* Animals */
+.cat,.sheep{
+    position:fixed;
+    bottom:30px;
+    font-size:42px;
+}
+.cat{animation:run 6s linear forwards}
+.sheep{bottom:90px;animation:jump 4s ease-in-out forwards}
+@keyframes run{from{left:-50px}to{left:110vw}}
+@keyframes jump{
+    0%{left:-50px}
+    50%{bottom:220px}
+    100%{left:110vw}
+}
+
+/* Star */
+.star{
+    position:fixed;
+    width:3px;height:100px;
+    background:linear-gradient(white,transparent);
+    animation:shoot 1s linear forwards;
+}
+@keyframes shoot{
+    to{transform:translate(800px,800px);opacity:0}
+}
+
+/* Canvas */
+canvas{
+    position:fixed;
+    top:0;left:0;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 Merry Christmas 🎄</h1>
+<div class="gift" onclick="openGift()"></div>
+<div id="name">🎁 Boumbim 🎁</div>
+
+<canvas id="fx"></canvas>
+
+<div class="controls">
+    <button onclick="snow()">❄️ หิมะ</button>
+    <button onclick="star()">🌠 ดาวตก</button>
+    <button onclick="cat()">🐱 แมว</button>
+    <button onclick="sheep()">🐑 แกะ</button>
+    <button onclick="firework()">🎆 พลุ</button>
+    <button onclick="toggleMusic()">🔊 เพลง</button>
+</div>
+
+<audio id="music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+
+<script>
+/* Canvas setup */
+const canvas=document.getElementById("fx");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+window.onresize=()=>{canvas.width=innerWidth;canvas.height=innerHeight}
+
+/* Gift */
+function openGift(){
+    document.getElementById("name").style.display="block";
+    firework(); firework();
+}
+
+/* Snow */
+function snow(){
+    let i=setInterval(()=>{
+        let s=document.createElement("div");
+        s.className="snow";
+        s.innerHTML="❄️";
+        s.style.left=Math.random()*100+"vw";
+        s.style.fontSize=Math.random()*20+10+"px";
+        s.style.animationDuration=Math.random()*3+3+"s";
+        document.body.appendChild(s);
+        setTimeout(()=>s.remove(),7000);
+    },150);
+    setTimeout(()=>clearInterval(i),10000);
+}
+
+/* Star */
+function star(){
+    for(let i=0;i<4;i++){
+        let st=document.createElement("div");
+        st.className="star";
+        st.style.top=Math.random()*200+"px";
+        st.style.left=Math.random()*200+"px";
+        document.body.appendChild(st);
+        setTimeout(()=>st.remove(),1000);
+    }
+}
+
+/* Animals */
+function cat(){
+    let c=document.createElement("div");
+    c.className="cat"; c.innerHTML="🐱";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+}
+function sheep(){
+    let s=document.createElement("div");
+    s.className="sheep"; s.innerHTML="🐑";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),4000);
+}
+
+/* Firework Canvas */
+function firework(){
+    let x=Math.random()*canvas.width;
+    let y=Math.random()*canvas.height*0.6;
+    for(let i=0;i<50;i++){
+        let angle=Math.random()*Math.PI*2;
+        let speed=Math.random()*4+2;
+        let px=x,py=y;
+        let life=60;
+        let hue=Math.random()*360;
+        (function anim(){
+            if(life--<=0)return;
+            px+=Math.cos(angle)*speed;
+            py+=Math.sin(angle)*speed;
+            ctx.fillStyle=`hsla(${hue},100%,60%,0.8)`;
+            ctx.fillRect(px,py,3,3);
+            requestAnimationFrame(anim);
+        })();
+    }
+}
+
+/* Music */
+let playing=false;
+function toggleMusic(){
+    let m=document.getElementById("music");
+    playing?m.pause():m.play();
+    playing=!playing;
+}
+</script>
+
+</body>
+</html>
